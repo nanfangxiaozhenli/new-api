@@ -15,6 +15,51 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestSessionRefreshDoesNotConsumeLoginAttempts(t *testing.T) {
+	previousRedis, previousClient := common.RedisEnabled, common.RDB
+	previousEnabled, previousLimit := common.CriticalRateLimitEnable, common.CriticalRateLimitNum
+	t.Cleanup(func() {
+		common.RedisEnabled, common.RDB = previousRedis, previousClient
+		common.CriticalRateLimitEnable, common.CriticalRateLimitNum = previousEnabled, previousLimit
+	})
+	common.CriticalRateLimitEnable, common.CriticalRateLimitNum = true, 1
+
+	for _, backend := range []string{"memory", "redis"} {
+		t.Run(backend, func(t *testing.T) {
+			common.RedisEnabled = backend == "redis"
+			if common.RedisEnabled {
+				server := miniredis.RunT(t)
+				client := redis.NewClient(&redis.Options{Addr: server.Addr()})
+				t.Cleanup(func() { _ = client.Close() })
+				common.RDB = client
+			}
+			engine := gin.New()
+			SetApiRouter(engine)
+			for _, tc := range []struct {
+				path string
+				want int
+			}{
+				{"/api/user/auth/refresh", http.StatusUnauthorized},
+				{"/api/user/auth/refresh", http.StatusTooManyRequests},
+				{"/api/user/login", http.StatusOK}, // Empty credentials reach the login handler.
+				{"/api/user/login", http.StatusTooManyRequests},
+			} {
+				request := httptest.NewRequest(http.MethodPost, tc.path, nil)
+				request.RemoteAddr = "192.0.2.232:12345"
+				request.Header.Set("Origin", "http://"+request.Host)
+				response := httptest.NewRecorder()
+				engine.ServeHTTP(response, request)
+				require.Equal(t, tc.want, response.Code, tc.path)
+				if tc.want == http.StatusTooManyRequests {
+					assert.NotEmpty(t, response.Header().Get("Retry-After"))
+				} else {
+					assert.Contains(t, response.Body.String(), `"success":false`)
+				}
+			}
+		})
+	}
+}
+
 func TestWebAssetsDoNotConsumePageRateLimit(t *testing.T) {
 	previousRedisEnabled, previousRDB := common.RedisEnabled, common.RDB
 	previousEnabled := common.GlobalWebRateLimitEnable

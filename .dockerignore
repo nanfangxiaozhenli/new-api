@@ -11,3 +11,4 @@ docs
 /web/node_modules
 /web/dist
 !THIRD-PARTY-LICENSES.md
+!model/content/aladdin-api.md

@@ -172,8 +172,17 @@ func GlobalAPIRateLimit() func(c *gin.Context) {
 }
 
 func CriticalRateLimit() func(c *gin.Context) {
+	return criticalIPRateLimit("CT")
+}
+
+// SessionRefreshRateLimit keeps background session checks from consuming login attempts.
+func SessionRefreshRateLimit() func(c *gin.Context) {
+	return criticalIPRateLimit("CT:refresh")
+}
+
+func criticalIPRateLimit(mark string) func(c *gin.Context) {
 	if common.CriticalRateLimitEnable {
-		return rateLimitFactory(common.CriticalRateLimitNum, common.CriticalRateLimitDuration, "CT")
+		return rateLimitFactory(common.CriticalRateLimitNum, common.CriticalRateLimitDuration, mark)
 	}
 	return defNext
 }
