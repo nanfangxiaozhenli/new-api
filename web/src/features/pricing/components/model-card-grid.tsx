@@ -32,7 +32,7 @@ import type { ModelPerfBadgeData } from './model-perf-badge'
 
 export interface ModelCardGridProps {
   models: PricingModel[]
-  onModelClick: (modelName: string) => void
+  onModelClick: (modelName: string, view?: 'documentation') => void
   priceRate?: number
   usdExchangeRate?: number
   tokenUnit?: TokenUnit

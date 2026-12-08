@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { ColumnDef } from '@tanstack/react-table'
+import { BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -26,6 +27,7 @@ import {
 } from '@/components/data-table'
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadge } from '@/components/status-badge'
+import { Button } from '@/components/ui/button'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { parseTags } from '../lib/filters'
@@ -38,7 +40,9 @@ import { ModelPriceCell, type ModelPriceCellOptions } from './model-price-cell'
 // Pricing Table Columns
 // ----------------------------------------------------------------------------
 
-export type PricingColumnsOptions = ModelPriceCellOptions
+export type PricingColumnsOptions = ModelPriceCellOptions & {
+  onModelClick?: (modelName: string, view?: 'documentation') => void
+}
 
 export function usePricingColumns(
   options: PricingColumnsOptions = {}
@@ -70,6 +74,25 @@ export function usePricingColumns(
       minSize: 200,
     },
 
+    {
+      id: 'documentation',
+      header: t('API documentation'),
+      cell: ({ row }) => (
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={(event) => {
+            event.stopPropagation()
+            options.onModelClick?.(row.original.model_name, 'documentation')
+          }}
+        >
+          <BookOpen aria-hidden className='size-3.5' />
+          {t('View documentation')}
+        </Button>
+      ),
+      size: 150,
+      enableSorting: false,
+    },
     // Type column
     {
       accessorKey: 'quota_type',

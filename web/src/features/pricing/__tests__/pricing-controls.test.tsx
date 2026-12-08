@@ -139,6 +139,41 @@ describe('pricing controls', () => {
     ).toBeVisible()
   })
 
+  it('only exposes image and video endpoint filters while retaining other endpoint support', () => {
+    const props = toolbarProps()
+    render(
+      <PricingSidebar
+        {...props}
+        models={[
+          {
+            id: 1,
+            model_name: 'image-model',
+            quota_type: 1,
+            model_ratio: 1,
+            completion_ratio: 1,
+            enable_groups: ['default'],
+            supported_endpoint_types: ['image-generation', 'openai'],
+          },
+          {
+            id: 2,
+            model_name: 'video-model',
+            quota_type: 1,
+            model_ratio: 1,
+            completion_ratio: 1,
+            enable_groups: ['default'],
+            supported_endpoint_types: ['openai-video', 'openai'],
+          },
+        ]}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: 'Image 1' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Video 1' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Chat 2' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Response 0' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Embeddings 0' })).toBeNull()
+  })
+
   it('changes the token unit and keeps the selected unit pressed when clicked again', async () => {
     const props = toolbarProps()
     const user = userEvent.setup()

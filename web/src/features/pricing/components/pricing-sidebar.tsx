@@ -33,9 +33,11 @@ import { cn } from '@/lib/utils'
 import {
   ENDPOINT_TYPES,
   FILTER_ALL,
+  PRICING_VISIBLE_ENDPOINT_TYPES,
   QUOTA_TYPES,
   getEndpointTypeLabels,
   getQuotaTypeLabels,
+  type EndpointTypeOption,
 } from '../constants'
 import { hasTaskUsageSchema } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
@@ -256,7 +258,11 @@ export const PricingSidebar = memo(function PricingSidebar(
       count: props.models.length,
     },
     ...Object.entries(endpointTypeLabels)
-      .filter(([value]) => value !== ENDPOINT_TYPES.ALL)
+      .filter(
+        ([value]) =>
+          value !== ENDPOINT_TYPES.ALL &&
+          PRICING_VISIBLE_ENDPOINT_TYPES.includes(value as EndpointTypeOption)
+      )
       .map(([value, label]) => ({
         value,
         label,

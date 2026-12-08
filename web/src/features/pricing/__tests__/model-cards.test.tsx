@@ -88,6 +88,33 @@ afterEach(() => {
 })
 
 describe('model cards', () => {
+  it('allows documentation actions to wrap without collapsing long model names', () => {
+    const name = 'vendor/a-very-long-model-name-with-version-and-capabilities'
+    render(
+      <ModelCard
+        model={pricingModel({ model_name: name })}
+        onClick={() => {}}
+      />
+    )
+    const title = screen.getByRole('heading', { name })
+    expect(title.parentElement).toHaveClass('basis-32')
+    expect(title.closest('[data-slot="card-header"]')).toHaveClass('flex-wrap')
+    expect(
+      screen.getByRole('button', { name: 'View documentation' })
+    ).toBeVisible()
+  })
+
+  it('opens documentation independently of the details action', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(<ModelCard model={pricingModel()} onClick={onClick} />)
+    await user.click(screen.getByRole('button', { name: 'View documentation' }))
+    expect(onClick).toHaveBeenCalledExactlyOnceWith(
+      'example-model',
+      'documentation'
+    )
+  })
+
   it('shows separate generic and image cache prices including a free image cache', () => {
     render(
       <CachedPriceCell

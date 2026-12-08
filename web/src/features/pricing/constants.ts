@@ -82,6 +82,12 @@ export const ENDPOINT_TYPES = {
 export type EndpointTypeOption =
   (typeof ENDPOINT_TYPES)[keyof typeof ENDPOINT_TYPES]
 
+/** Endpoint types exposed by the public model catalog filter. */
+export const PRICING_VISIBLE_ENDPOINT_TYPES: readonly EndpointTypeOption[] = [
+  ENDPOINT_TYPES.IMAGE_GENERATION,
+  ENDPOINT_TYPES.OPENAI_VIDEO,
+]
+
 /** Endpoint type labels */
 export function getEndpointTypeLabels(
   t: TFunction
